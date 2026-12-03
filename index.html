@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="用天平動畫探索等式的性質，練習兩邊加、減、乘、除。">
+<meta name="theme-color" content="#163b46">
+<title>等式的性質｜天平實驗</title>
+<style>
+:root{color-scheme:light;--ink:#163b46;--dark:#102f39;--paper:#f2f7f4;--line:#b8d1c8;--mint:#b7efcf;--gold:#ffcd79}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;line-height:1.55}
+main{max-width:1080px;margin:auto;padding:24px clamp(12px,4vw,44px) 40px}
+header{border-bottom:1px solid var(--line);margin-bottom:19px;padding-bottom:12px}
+header p{margin:0;font-size:.85rem;font-weight:700;letter-spacing:.08em}
+h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.15;margin:.15em 0 0}h2{font-size:1.2rem;margin:0}
+.lab{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:18px;align-items:stretch}
+.stage{background:var(--dark);border-radius:18px;color:white;padding:16px clamp(8px,3vw,26px);display:grid;grid-template-rows:auto 1fr auto;min-width:0}
+.stage h2{color:var(--mint);text-align:center}
+.scene{position:relative;height:216px;max-width:560px;width:100%;margin:auto;overflow:hidden}
+.machine{position:absolute;inset:0;animation:appear .44s ease-out both}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}}
+.post{position:absolute;left:50%;top:125px;height:81px;width:20px;translate:-50%;background:#7baaa7;border-radius:8px}
+.foot{position:absolute;left:50%;top:202px;width:25%;height:9px;translate:-50%;background:#7baaa7;border-radius:10px}
+.beam{position:absolute;top:122px;left:10%;width:80%;height:10px;background:#b1d5cf;border-radius:10px;transform:rotate(var(--angle,0deg));transition:transform .7s cubic-bezier(.2,.75,.3,1.16)}
+.hub{position:absolute;left:50%;top:127px;translate:-50% -50%;width:24px;aspect-ratio:1;border:5px solid #b1d5cf;background:var(--dark);border-radius:50%}
+.pan{position:absolute;width:46%;height:100px;bottom:8px;display:flex;justify-content:center;align-items:end;gap:3px;border-bottom:5px solid #b1d5cf;border-radius:0 0 12px 12px;transform:rotate(calc(-1 * var(--angle,0deg)));transform-origin:bottom center;transition:transform .7s cubic-bezier(.2,.75,.3,1.16)}
+.pan::after{content:"";position:absolute;top:100%;left:50%;width:4px;height:14px;background:#b1d5cf;translate:-50%}.pan:first-child{left:-2%}.pan:last-child{right:-2%}
+.group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px;max-width:34%;border:1px solid #80a6a3;border-radius:6px}
+.group.single{max-width:86%;grid-template-columns:repeat(4,minmax(0,1fr));border-color:transparent}
+.tile{width:clamp(9px,2.3vw,25px);height:clamp(9px,2.3vw,25px);border-radius:3px;background:var(--mint);box-shadow:inset 0 -3px #73ae98}
+.tile.changed{background:var(--gold);box-shadow:inset 0 -3px #bf8745;animation:drop .55s both;animation-delay:calc(var(--i) * 25ms)}
+.tile.leaving{animation:lift .62s .22s both}
+@keyframes drop{from{opacity:0;transform:translateY(-24px)}}
+@keyframes lift{to{opacity:0;transform:translateY(-22px)}}
+.counts{position:absolute;top:161px;left:9%;right:9%;display:flex;justify-content:space-between;font-size:.85rem;color:#d9ece7}
+.equation{text-align:center;font-family:Cambria,Georgia,serif;font-size:clamp(1.55rem,5vw,2.5rem);line-height:1.28;min-height:1.85em;display:flex;gap:.38em;align-items:center;justify-content:center}
+.eq-change{color:var(--gold)}.frac{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.02;min-width:1.05em;margin:0 .08em}.frac span:first-child{border-bottom:1.5px solid;padding:0 .14em .08em}.frac span:last-child{padding-top:.05em}
+.controls{min-width:0;padding:14px 0 0;display:flex;flex-direction:column;gap:12px}
+.operations{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button{font:inherit;font-weight:700;min-height:44px;padding:6px 10px;background:#fff;color:var(--ink);border:1px solid #96b6ab;border-radius:8px;cursor:pointer}
+button:hover:not(:disabled){background:#ddf2e8}button[aria-pressed=true],button.primary{background:#1d6552;color:#fff;border-color:#1d6552}button[aria-pressed=true]:hover,button.primary:hover:not(:disabled){background:#174e40}
+button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #a04c0d;outline-offset:3px}
+label{display:flex;align-items:center;gap:8px;min-height:44px;width:fit-content}input{width:18px;height:18px;accent-color:#1d6552}
+.controls p{margin:0;min-height:3.15em}.playback{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
+.notes{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.notes p{margin:.25em 0 .6em}
+.fills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.formula{font:italic clamp(1.1rem,3.3vw,1.5rem) Cambria,Georgia,serif;white-space:nowrap}.answer{color:#135943;font-weight:700}
+.skip{position:absolute;left:8px;top:8px;transform:translateY(-160%);background:#fff;padding:8px;z-index:3}.skip:focus{transform:none}
+@media(max-width:690px){.lab{grid-template-columns:minmax(0,1fr);gap:7px}.scene{height:204px}.machine{transform:translateY(-10px);animation:none}.counts{top:151px}.pan{width:49%}.pan:first-child{left:-4%}.pan:last-child{right:-4%}.tile{width:clamp(12px,3.6vw,22px);height:clamp(12px,3.6vw,22px)}.fills{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.tile.leaving{opacity:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#controls">跳到操作</a>
+<main>
+<header><p>初一代數　5.1.2</p><h1>等式的性質</h1></header>
+<section class="lab" aria-label="天平實驗">
+<div class="stage">
+<h2>天平實驗</h2>
+<div class="scene" aria-hidden="true"><div class="machine"><div class="post"></div><div class="foot"></div><div class="beam"><div class="pan"></div><div class="pan"></div></div><div class="hub"></div></div><div class="counts"><span></span><span></span></div></div>
+<div class="equation" id="equation" aria-live="polite"></div>
+</div>
+<div class="controls" id="controls" tabindex="-1">
+<h2>選一種運算</h2>
+<div class="operations" role="group" aria-label="運算">
+<button data-op="add" aria-pressed="true">加 2</button><button data-op="subtract" aria-pressed="false">減 2</button><button data-op="multiply" aria-pressed="false">乘 2</button><button data-op="divide" aria-pressed="false">除以 2</button>
+</div>
+<label><input id="one" type="checkbox">只做左邊</label>
+<p id="hint" aria-live="polite"></p>
+<div class="playback"><button id="prev">上一步</button><button id="next" class="primary">下一步</button><button id="restart">重來</button></div>
+</div>
+</section>
+<section class="notes" aria-labelledby="worksheet">
+<h2 id="worksheet">工作紙填空</h2>
+<p>已知 <i>a = b</i>。先想一想，再揭曉。</p>
+<div class="fills">
+<div class="fill"><span class="formula">a ± c = <span class="answer" id="ans1">？</span></span><button data-answer="ans1" aria-controls="ans1" aria-expanded="false" aria-label="揭曉加減題答案">揭曉</button></div>
+<div class="fill"><span class="formula">ac = <span class="answer" id="ans2">？</span></span><button data-answer="ans2" aria-controls="ans2" aria-expanded="false" aria-label="揭曉乘法題答案">揭曉</button></div>
+<div class="fill"><span class="formula"><span class="frac"><span>a</span><span>c</span></span> = <span class="answer" id="ans3">？</span> <small>（c ≠ 0）</small></span><button data-answer="ans3" aria-controls="ans3" aria-expanded="false" aria-label="揭曉除法題答案">揭曉</button></div>
+</div>
+</section>
+</main>
+<script>
+const frac = (top, bottom) => '<span class="frac"><span>' + top + '</span><span>' + bottom + '</span></span>';
+const operations = {
+  add: {label:'加 2', expression:'4 + 2', result:6, rule:'等式兩邊加同一個數或式子，結果仍相等。'},
+  subtract: {label:'減 2', expression:'4 − 2', result:2, rule:'等式兩邊減同一個數或式子，結果仍相等。'},
+  multiply: {label:'乘 2', expression:'4 × 2', result:8, rule:'等式兩邊乘同一個數，結果仍相等。'},
+  divide: {label:'除以 2', expression:frac(4, 2), result:2, rule:'等式兩邊除以同一個不為 0 的數，結果仍相等。0 不能作除數。'}
+};
+const pick = selector => document.querySelector(selector);
+const opButtons = [...document.querySelectorAll('[data-op]')];
+const pans = [...document.querySelectorAll('.pan')];
+const counts = [...document.querySelectorAll('.counts span')];
+let operation = 'add';
+let step = 0;
+
+function drawPan(pan, operated) {
+  let groups = [4];
+  const acted = operated && step > 0;
+  if (acted) {
+    if (operation === 'add') groups = [6];
+    if (operation === 'subtract') groups = [step === 1 ? 4 : 2];
+    if (operation === 'multiply') groups = [4, 4];
+    if (operation === 'divide') groups = step === 1 ? [2, 2] : [2];
+  }
+  pan.replaceChildren(...groups.map((size, groupIndex) => {
+    const group = document.createElement('div');
+    group.className = 'group' + (groups.length === 1 ? ' single' : '');
+    for (let i = 0; i < size; i++) {
+      const tile = document.createElement('span');
+      tile.className = 'tile';
+      if (acted && step === 1) {
+        if ((operation === 'add' && i >= 4) || (operation === 'multiply' && groupIndex === 1)) tile.classList.add('changed');
+        if (operation === 'subtract' && i >= 2) tile.classList.add('leaving');
+        if (operation === 'divide' && groupIndex === 1) tile.classList.add('leaving');
+      }
+      tile.style.setProperty('--i', i);
+      group.append(tile);
+    }
+    return group;
+  }));
+}
+
+function render() {
+  const oneSide = pick('#one').checked;
+  const current = operations[operation];
+  const left = step ? current.result : 4;
+  const right = oneSide ? 4 : left;
+  const sign = left === right ? '=' : '≠';
+  const equation = pick('#equation');
+  const highlight = value => '<span class="eq-change">' + value + '</span>';
+  equation.innerHTML = step === 1
+    ? highlight(current.expression) + '<span>' + sign + '</span>' + (oneSide ? '<span>4</span>' : highlight(current.expression))
+    : '<span>' + left + '</span><span>' + sign + '</span><span>' + right + '</span>';
+  if (step === 1 && operation === 'divide') equation.setAttribute('aria-label', '四除以二' + (oneSide ? '不等於四' : '等於四除以二'));
+  else equation.removeAttribute('aria-label');
+  pick('.beam').style.setProperty('--angle', left > right ? '-8deg' : left < right ? '8deg' : '0deg');
+  drawPan(pans[0], true);
+  drawPan(pans[1], !oneSide);
+  counts[0].textContent = '左邊 ' + left + ' 塊';
+  counts[1].textContent = '右邊 ' + right + ' 塊';
+  let description = '兩邊各有 4 塊。按「下一步」試試' + (oneSide ? '只在左邊' : '兩邊同時') + current.label + '。';
+  if (step === 1) {
+    if (operation === 'divide') description = (oneSide ? '左邊' : '每邊') + '把 4 塊平均分成 2 組，取出其中 1 組。';
+    else description = (oneSide ? '只在左邊' : '兩邊同時') + current.label + '。';
+  }
+  if (step === 2) description = oneSide ? '左邊有 ' + left + ' 塊，右邊有 ' + right + ' 塊。這次天平失去平衡。' : current.rule;
+  pick('#hint').textContent = description;
+  pick('#prev').disabled = step === 0;
+  pick('#next').disabled = step === 2;
+  pick('#restart').disabled = step === 0;
+}
+
+function go(target) {
+  step = target;
+  render();
+}
+opButtons.forEach(button => button.addEventListener('click', () => {
+  operation = button.dataset.op;
+  opButtons.forEach(item => item.setAttribute('aria-pressed', item === button));
+  go(0);
+}));
+pick('#one').addEventListener('change', () => go(0));
+pick('#prev').addEventListener('click', () => go(step - 1));
+pick('#next').addEventListener('click', () => go(step + 1));
+pick('#restart').addEventListener('click', () => go(0));
+
+const answers = {ans1:'b ± c', ans2:'bc', ans3:frac('b', 'c')};
+document.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => {
+  const id = button.dataset.answer;
+  const open = button.getAttribute('aria-expanded') === 'false';
+  const problem = {ans1:'加減', ans2:'乘法', ans3:'除法'}[id];
+  button.setAttribute('aria-expanded', open);
+  button.textContent = open ? '收起' : '揭曉';
+  button.setAttribute('aria-label', button.textContent + problem + '題答案');
+  pick('#' + id).innerHTML = open ? answers[id] : '？';
+}));
+render();
+</script>
+</body>
+</html>
