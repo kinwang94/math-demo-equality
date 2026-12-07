@@ -48,23 +48,43 @@ label{display:flex;align-items:center;gap:8px;min-height:44px;width:fit-content}
 @media(max-width:690px){.lab{grid-template-columns:minmax(0,1fr);gap:7px}.scene{height:204px}.machine{transform:translateY(-10px);animation:none}.counts{top:151px}.pan{width:49%}.pan:first-child{left:-4%}.pan:last-child{right:-4%}.tile{width:clamp(12px,3.6vw,22px);height:clamp(12px,3.6vw,22px)}.fills{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.tile.leaving{opacity:0}}
 header nav{margin-top:8px;display:flex;gap:16px}header nav a{color:inherit;display:inline-flex;align-items:center;min-height:44px}
-#transpose{margin-top:30px;scroll-margin-top:12px}#transpose header{margin-bottom:12px}
+#transfer-panel{scroll-margin-top:12px}#transfer-panel header{margin-bottom:12px}
 .transfer-stage{min-height:235px;text-align:center;overflow:hidden}.transfer-stage p{margin:0;color:var(--mint)}
 .transfer-equation{align-self:center;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.28em;align-items:center;font:clamp(1.15rem,4.5vw,2.2rem)/1.5 Cambria,Georgia,serif}
 .transfer-equation span:first-child{text-align:right}.transfer-equation span:last-child{text-align:left}
 .transfer-equation mark{display:inline-block;background:none;color:var(--gold);white-space:nowrap}
 .transfer-equation .cancel{text-decoration:line-through;text-decoration-thickness:2px}
-#transpose label{min-height:0;font-weight:700}#transpose select{font:inherit;color:inherit;background:white;border:1px solid #96b6ab;border-radius:8px;min-height:44px;padding:6px;width:100%}
-#transpose select:focus-visible{outline:3px solid #a04c0d;outline-offset:3px}
+#transfer-panel label{min-height:0;font-weight:700}#transfer-panel select{font:inherit;color:inherit;background:white;border:1px solid #96b6ab;border-radius:8px;min-height:44px;padding:6px;width:100%}
+#transfer-panel select:focus-visible{outline:3px solid #a04c0d;outline-offset:3px}
 #transfer-hint{min-height:4.7em}
 @media(max-width:420px){.transfer-equation{grid-template-columns:auto auto auto;justify-content:center;font-size:1.1rem;gap:.22em}}
-</style>
+[hidden]{display:none!important}
+.lesson-layout{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:start}
+.lesson-nav{display:grid;gap:6px;position:sticky;top:12px}
+.lesson-nav a{display:grid;place-items:center;min-height:44px;padding:5px;text-decoration:none;text-align:center;color:var(--ink);background:white;border:1px solid #96b6ab;border-radius:8px;font-weight:700}
+.lesson-nav a:hover{background:#ddf2e8}.lesson-nav a[aria-current]{background:#1d6552;color:white;border-color:#1d6552}
+.lesson-content>.notes{margin:0;border-top:0;padding-top:0}
+.transfer-equation>.side:first-child{text-align:right}.transfer-equation>.side:last-child{text-align:left}
+.transfer-equation .frac span{text-align:center}
+@media(max-width:920px){.lesson-layout .lab{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:690px){.lesson-layout{grid-template-columns:minmax(0,1fr);gap:14px}.lesson-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}} .transfer-equation{position:relative}.transfer-equation .moving-term{position:absolute;display:grid;z-index:1;pointer-events:none;border-radius:5px;background:var(--dark);outline:1px solid var(--gold);outline-offset:3px}.moving-term span{grid-area:1/1}</style>
 </head>
 <body>
-<a class="skip" href="#controls">跳到操作</a>
+<a class="skip" href="#lesson-content">跳到教材</a>
 <main>
-<header><p>初一代數　5.1.2</p><h1>等式的性質</h1><nav aria-label="教材內容"><a href="#controls">天平實驗</a><a href="#transpose">移項</a></nav></header>
-<section class="lab" aria-label="天平實驗">
+<header><p>初一代數　5.1.2–5.2.1</p><h1>等式的性質與變換</h1></header>
+<div class="lesson-layout">
+<nav class="lesson-nav" aria-label="選擇部分">
+<a href="#balance" aria-current="page">天平實驗</a>
+<a href="#fills">工作紙填空</a>
+<a href="#add">兩邊同加</a>
+<a href="#subtract">兩邊同減</a>
+<a href="#transpose">連續移項</a>
+<a href="#multiply">兩邊同乘</a>
+<a href="#divide">兩邊同除</a>
+</nav>
+<div class="lesson-content" id="lesson-content" tabindex="-1">
+<section class="lab" id="balance" aria-label="天平實驗">
 <div class="stage">
 <h2>天平實驗</h2>
 <div class="scene" aria-hidden="true"><div class="machine"><div class="post"></div><div class="foot"></div><div class="beam"><div class="pan"></div><div class="pan"></div></div><div class="hub"></div></div><div class="counts"><span></span><span></span></div></div>
@@ -80,7 +100,7 @@ header nav{margin-top:8px;display:flex;gap:16px}header nav a{color:inherit;displ
 <div class="playback"><button id="prev">上一步</button><button id="next" class="primary">下一步</button><button id="restart">重來</button></div>
 </div>
 </section>
-<section class="notes" aria-labelledby="worksheet">
+<section class="notes" id="fills" aria-labelledby="worksheet" hidden>
 <h2 id="worksheet">工作紙填空</h2>
 <p>已知 <i>a = b</i>。</p>
 <div class="fills">
@@ -89,7 +109,7 @@ header nav{margin-top:8px;display:flex;gap:16px}header nav a{color:inherit;displ
 <div class="fill"><span class="formula"><span class="frac"><span>a</span><span>c</span></span> = <span class="answer" id="ans3">？</span> <small>（c ≠ 0）</small></span><button data-answer="ans3" aria-controls="ans3" aria-expanded="false" aria-label="揭曉除法題答案">揭曉</button></div>
 </div>
 </section>
-<section class="notes" id="transpose" aria-labelledby="transpose-title">
+<section class="notes" id="transfer-panel" aria-labelledby="transpose-title" hidden>
 <header><p>初一代數　5.2.1</p><h2 id="transpose-title">移項</h2></header>
 <div class="lab">
 <div class="stage transfer-stage">
@@ -99,18 +119,13 @@ header nav{margin-top:8px;display:flex;gap:16px}header nav a{color:inherit;displ
 </div>
 <div class="controls">
 <label for="transfer-example">選例題</label>
-<select id="transfer-example">
-<option>正數項：＋ → −</option>
-<option>負數項：− → ＋</option>
-<option>正的未知數項：＋ → −</option>
-<option>負的未知數項：− → ＋</option>
-<option>兩項分別移到另一邊</option>
-</select>
+<select id="transfer-example"></select>
 <p id="transfer-hint" aria-live="polite"></p>
 <div class="playback"><button id="transfer-prev">上一步</button><button class="primary" id="transfer-next">下一步</button><button id="transfer-reset">重來</button></div>
 </div>
 </div>
 </section>
+</div></div>
 </main>
 <script>
 const frac = (top, bottom) => '<span class="frac"><span>' + top + '</span><span>' + bottom + '</span></span>';
@@ -223,57 +238,178 @@ const transferMark = (term, className = '') => '<mark class="' + className + '">
 let transferStep = 0;
 
 function drawTransfer(play = false) {
-  const index = transferExample.selectedIndex;
+  const index = Number(transferExample.value);
+  if (index >= 5) {
+    drawFactor(index);
+    return;
+  }
   const doubleMove = index === 4;
-  const moves = doubleMove && transferStep >= 3;
-  const phase = moves ? transferStep - 3 : transferStep;
-  const maxStep = doubleMove ? 5 : 2;
+  const moves = doubleMove && transferStep >= 4;
+  const phase = moves ? transferStep - 4 : transferStep;
+  const maxStep = doubleMove ? 7 : 3;
   const example = doubleMove && !moves
     ? {left:'−8x + 6', right:'−2', term:'− 10x', inverse:'+ 10x', stays:'right', first:true, result:['−8x + 10x + 6','−2']}
     : transferExamples[index];
   const oldTerm = transferEquation.querySelector('.source');
-  const origin = play && phase === 2 && oldTerm ? oldTerm.getBoundingClientRect() : null;
+  const originalText = oldTerm?.textContent;
+  const origin = play && phase === 3 && oldTerm ? oldTerm.getBoundingClientRect() : null;
   const leftSource = example.stays === 'left';
   const opposite = transferMark(example.inverse);
-  const sourceTerm = transferMark(example.first ? example.term.replace(' ', '') : example.term, 'source' + (phase === 1 ? ' cancel' : ''));
+  const sourceTerm = transferMark(example.first ? example.term.replace(' ', '') : example.term, 'source' + (phase === 2 ? ' cancel' : ''));
   let left = example.left + (leftSource ? ' ' + sourceTerm : '');
   let right = leftSource ? example.right : example.first ? sourceTerm + ' ' + (example.right.startsWith('−') ? '− ' + example.right.slice(1) : '+ ' + example.right) : example.right + ' ' + sourceTerm;
-  if (phase === 1) {
-    left += ' ' + (leftSource ? transferMark(example.inverse, 'cancel') : opposite);
-    right += ' ' + (leftSource ? opposite : transferMark(example.inverse, 'cancel'));
+  if (phase === 1 || phase === 2) {
+    left += ' ' + (leftSource ? transferMark(example.inverse, phase === 2 ? 'cancel' : '') : opposite);
+    right += ' ' + (leftSource ? opposite : transferMark(example.inverse, phase === 2 ? 'cancel' : ''));
   }
-  if (phase === 2) {
+  if (phase === 3) {
     [left, right] = example.result;
     if (leftSource) right = example.right + ' ' + opposite;
     else left = left.replace(example.inverse, opposite);
   }
-  transferEquation.innerHTML = '<span>' + left + '</span><span>=</span><span>' + right + '</span>';
+  renderTransferEquation(left, right);
   if (origin && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const destination = transferEquation.querySelector('mark');
-    const end = destination.getBoundingClientRect();
-    destination.animate([
-      {transform:'translate(' + (origin.left - end.left) + 'px,' + (origin.top - end.top) + 'px)', opacity:0.3},
-      {transform:'translate(0,0)', opacity:1}
-    ], {duration:560, easing:'ease-out'});
+    animateMovedTerm(transferEquation.querySelector('mark'), origin, originalText);
   }
-  pick('#transfer-step').textContent = (doubleMove ? (moves ? '第二次移項 · ' : '第一次移項 · ') : '') + ['找出要移的項','兩邊同加或同減','移項結果'][phase];
+  pick('#transfer-step').textContent = (doubleMove ? (moves ? '第二次移項 · ' : '第一次移項 · ') : '') + ['找出要移的項','兩邊同加或同減','相反項抵消','移項結果'][phase];
   const side = leftSource ? '左邊' : '右邊';
   const other = leftSource ? '右邊' : '左邊';
   const amount = example.inverse.slice(2);
   pick('#transfer-hint').textContent = [
     '把 ' + example.term + ' 從' + side + '移到' + other + '。它會變成甚麼？',
-    '兩邊同' + (example.inverse.startsWith('+') ? '加 ' : '減 ') + amount + '，' + side + '的兩個相反項抵消。',
+    '兩邊同' + (example.inverse.startsWith('+') ? '加 ' : '減 ') + amount + '。',
+    side + '的兩個相反項相加得 0。',
     example.term + ' 移到' + other + '後變成 ' + example.inverse + '。' + (doubleMove && !moves ? '再移常數項。' : '')
   ][phase];
-  pick('#transfer-prev').disabled = transferStep === 0;
-  pick('#transfer-next').disabled = transferStep === maxStep;
-  pick('#transfer-reset').disabled = transferStep === 0;
+  updateTransferButtons(maxStep);
 }
 transferExample.addEventListener('change', () => { transferStep = 0; drawTransfer(); });
 pick('#transfer-prev').addEventListener('click', () => { transferStep--; drawTransfer(); });
 pick('#transfer-next').addEventListener('click', () => { transferStep++; drawTransfer(true); });
 pick('#transfer-reset').addEventListener('click', () => { transferStep = 0; drawTransfer(); });
-drawTransfer();
+function animateMovedTerm(destination, origin, originalText) {
+  const end = destination.getBoundingClientRect();
+  const frame = transferEquation.getBoundingClientRect();
+  const token = document.createElement('mark');
+  token.className = 'moving-term';
+  token.setAttribute('aria-hidden', 'true');
+  token.style.left = origin.left - frame.left + 'px';
+  token.style.top = origin.top - frame.top + 'px';
+  const before = document.createElement('span');
+  before.textContent = originalText;
+  const after = document.createElement('span');
+  after.textContent = destination.textContent;
+  token.append(before, after);
+  transferEquation.append(token);
+  destination.style.opacity = '0';
+  const dx = end.left - origin.left;
+  const dy = end.top - origin.top;
+  const equals = transferEquation.children[1].getBoundingClientRect();
+  const axis = equals.left + equals.width / 2;
+  const startCenter = origin.left + origin.width / 2;
+  const endCenter = end.left + end.width / 2;
+  const crossing = Math.max(.12, Math.min(.88, (axis - startCenter) / (endCenter - startCenter)));
+  const duration = 1100;
+  const timing = {duration, fill:'both'};
+  const move = token.animate([
+    {transform:'translate(0, 0)'},
+    {transform:'translate(' + dx * crossing + 'px, -42px)', offset:crossing},
+    {transform:'translate(' + dx + 'px, ' + dy + 'px)'}
+  ], timing);
+  before.animate([{opacity:1}, {opacity:1, offset:crossing}, {opacity:0, offset:crossing}, {opacity:0}], timing);
+  after.animate([{opacity:0}, {opacity:0, offset:crossing}, {opacity:1, offset:crossing}, {opacity:1}], timing);
+  move.onfinish = () => {
+    token.remove();
+    destination.style.opacity = '';
+  };
+}
+
+const factorExamples = [
+  {op:'multiply', number:'3', left:frac('x','3'), right:'4', answer:'12'},
+  {op:'multiply', number:'−2', left:frac('x','−2'), right:'3', answer:'−6'},
+  {op:'divide', number:'4', left:'4x', right:'20', answer:'5'},
+  {op:'divide', number:'−3', left:'−3x', right:'12', answer:'−4'}
+];
+
+function renderTransferEquation(left, right) {
+  transferEquation.innerHTML = '<span class="side">' + left + '</span><span>=</span><span class="side">' + right + '</span>';
+}
+
+function drawFactor(index) {
+  const {op, number, left, right, answer} = factorExamples[index - 5];
+  const multiply = op === 'multiply';
+  const operationText = multiply ? '同乘' : '同除以';
+  const group = number.startsWith('−') ? '(' + number + ')' : number;
+  const cancel = transferStep === 2 ? 'cancel' : '';
+  let sides = [left, right];
+
+  if (transferStep === 1 || transferStep === 2) {
+    sides = multiply
+      ? [frac('x', transferMark(number, cancel)) + ' × ' + transferMark(group, cancel), right + ' × ' + transferMark(group)]
+      : [frac(transferMark(group, cancel) + 'x', transferMark(number, cancel)), frac(right, transferMark(number))];
+  }
+  if (transferStep === 3) sides = ['x', answer];
+  renderTransferEquation(...sides);
+  pick('#transfer-step').textContent = [
+    multiply ? '找出分母' : '找出係數',
+    '兩邊' + operationText + ' ' + number,
+    '約去相同的非零因數',
+    '化簡結果'
+  ][transferStep];
+  pick('#transfer-hint').textContent = [
+    (multiply ? '分母' : 'x 的係數') + '是 ' + number + '。用甚麼運算可以留下 x？',
+    '等式兩邊都' + operationText + ' ' + number + '。',
+    '左邊的分子與分母約去 ' + number + '，留下 x。',
+    '右邊算得 ' + answer + '，所以 x = ' + answer + '。'
+  ][transferStep];
+  updateTransferButtons(3);
+}
+
+function updateTransferButtons(lastStep) {
+  pick('#transfer-prev').disabled = transferStep === 0;
+  pick('#transfer-next').disabled = transferStep === lastStep;
+  pick('#transfer-reset').disabled = transferStep === 0;
+}
+
+const lessonOptions = {
+  add: [[1,'負常數項'], [3,'負的未知數項']],
+  subtract: [[0,'正常數項'], [2,'正的未知數項']],
+  transpose: [[4,'未知數項和常數項']],
+  multiply: [[5,'正分母'], [6,'負分母']],
+  divide: [[7,'正係數'], [8,'負係數']]
+};
+const sectionLinks = [...document.querySelectorAll('.lesson-nav a')];
+
+function showLesson() {
+  const requested = location.hash.slice(1);
+  const link = sectionLinks.find(item => item.hash === '#' + requested) || sectionLinks[0];
+  const section = link.hash.slice(1);
+  const options = Object.hasOwn(lessonOptions, section) ? lessonOptions[section] : null;
+  sectionLinks.forEach(item => item === link
+    ? item.setAttribute('aria-current', 'page') : item.removeAttribute('aria-current'));
+  pick('#balance').hidden = section !== 'balance';
+  pick('#fills').hidden = section !== 'fills';
+  pick('#transfer-panel').hidden = !options;
+  if (!options) return;
+  pick('#transpose-title').textContent = link.textContent;
+  pick('#transfer-rule').textContent = section === 'multiply' || section === 'divide'
+    ? '乘與除互為逆運算。除數必須不為 0。'
+    : '移過等號的項要變號。留在原邊的項保留原來的符號。';
+  transferExample.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
+  transferStep = 0;
+  drawTransfer();
+}
+
+window.addEventListener('hashchange', () => {
+  if (location.hash !== '#lesson-content') showLesson();
+});
+sectionLinks.forEach(link => link.addEventListener('click', event => {
+  event.preventDefault();
+  if (location.hash === link.hash) return;
+  history.pushState(null, '', link.hash);
+  showLesson();
+}));
+showLesson();
 </script>
 </body>
 </html>
