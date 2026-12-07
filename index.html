@@ -43,9 +43,8 @@ button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visi
 label{display:flex;align-items:center;gap:8px;min-height:44px;width:fit-content}input{width:18px;height:18px;accent-color:#1d6552}
 .controls p{margin:0;min-height:3.15em}.playback{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
 .notes{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.notes p{margin:.25em 0 .6em}
-.fills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.formula{font:italic clamp(1.1rem,3.3vw,1.5rem) Cambria,Georgia,serif;white-space:nowrap}.answer{color:#135943;font-weight:700}
 .skip{position:absolute;left:8px;top:8px;transform:translateY(-160%);background:#fff;padding:8px;z-index:3}.skip:focus{transform:none}
-@media(max-width:690px){.lab{grid-template-columns:minmax(0,1fr);gap:7px}.scene{height:204px}.machine{transform:translateY(-10px);animation:none}.counts{top:151px}.pan{width:49%}.pan:first-child{left:-4%}.pan:last-child{right:-4%}.tile{width:clamp(12px,3.6vw,22px);height:clamp(12px,3.6vw,22px)}.fills{grid-template-columns:1fr}}
+@media(max-width:690px){.lab{grid-template-columns:minmax(0,1fr);gap:7px}.scene{height:204px}.machine{transform:translateY(-10px);animation:none}.counts{top:151px}.pan{width:49%}.pan:first-child{left:-4%}.pan:last-child{right:-4%}.tile{width:clamp(12px,3.6vw,22px);height:clamp(12px,3.6vw,22px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.tile.leaving{opacity:0}}
 header nav{margin-top:8px;display:flex;gap:16px}header nav a{color:inherit;display:inline-flex;align-items:center;min-height:44px}
 #transfer-panel{scroll-margin-top:12px}#transfer-panel header{margin-bottom:12px}
@@ -77,7 +76,14 @@ header nav{margin-top:8px;display:flex;gap:16px}header nav a{color:inherit;displ
 .equal-group.leaving-group{animation:appear .4s both,lift .65s .95s forwards}
 #solve-equation mark{color:var(--gold);background:none}
 @media(prefers-reduced-motion:reduce){.equal-group.leaving-group{opacity:.45}}
-</style>
+
+.worksheet-layout{display:grid;grid-template-columns:105px minmax(0,1fr);gap:12px;margin-top:10px}
+.worksheet-topics{display:grid;align-content:start;gap:6px}
+.worksheet-stage .counts{font:1.05rem Cambria,Georgia,serif;color:var(--mint)}
+.worksheet-actions,.worksheet-question{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.worksheet-answer{color:#135943;font-weight:700}
+@media(max-width:690px){.worksheet-layout{grid-template-columns:minmax(0,1fr)}.worksheet-topics{grid-template-columns:repeat(4,minmax(0,1fr))}.worksheet-topics button{padding-inline:3px}}
+.formula{font:italic clamp(1.1rem,3.3vw,1.5rem) Cambria,Georgia,serif;white-space:nowrap}</style>
 </head>
 <body>
 <a class="skip" href="#lesson-content">跳到教材</a>
@@ -124,11 +130,39 @@ header nav{margin-top:8px;display:flex;gap:16px}header nav a{color:inherit;displ
 </section>
 <section class="notes" id="fills" aria-labelledby="worksheet" hidden>
 <h2 id="worksheet">工作紙填空</h2>
-<p>已知 <i>a = b</i>。</p>
-<div class="fills">
-<div class="fill"><span class="formula">a ± c = <span class="answer" id="ans1">？</span></span><button data-answer="ans1" aria-controls="ans1" aria-expanded="false" aria-label="揭曉加減題答案">揭曉</button></div>
-<div class="fill"><span class="formula">ac = <span class="answer" id="ans2">？</span></span><button data-answer="ans2" aria-controls="ans2" aria-expanded="false" aria-label="揭曉乘法題答案">揭曉</button></div>
-<div class="fill"><span class="formula"><span class="frac"><span>a</span><span>c</span></span> = <span class="answer" id="ans3">？</span> <small>（c ≠ 0）</small></span><button data-answer="ans3" aria-controls="ans3" aria-expanded="false" aria-label="揭曉除法題答案">揭曉</button></div>
+<div class="worksheet-layout">
+<div class="worksheet-topics" role="group" aria-label="選擇填空題">
+<button data-worksheet-topic="0" aria-pressed="true">已知 a = b</button>
+<button data-worksheet-topic="1" aria-pressed="false">加、減</button>
+<button data-worksheet-topic="2" aria-pressed="false">乘</button>
+<button data-worksheet-topic="3" aria-pressed="false">除</button>
+</div>
+<div>
+<div class="stage worksheet-stage">
+<h2>天平示範</h2>
+<div class="scene" aria-hidden="true"><div class="counts"><span>左邊 a</span><span>右邊 b</span></div></div>
+<div class="equation" id="worksheet-equation" aria-live="polite">a = b</div>
+</div>
+<div id="worksheet-operations" class="worksheet-actions" role="group" aria-label="天平運算" hidden>
+<button data-worksheet-op="add" aria-pressed="false">兩邊加 c</button>
+<button data-worksheet-op="subtract" aria-pressed="false">兩邊減 c</button>
+<button data-worksheet-op="multiply" aria-pressed="false">兩邊乘 c</button>
+<button data-worksheet-op="divide" aria-pressed="false">兩邊除以 c</button>
+</div>
+<p id="worksheet-result" aria-live="polite" hidden></p>
+<div class="worksheet-question" data-question="1" hidden>
+<span class="formula">a ± c = <span class="worksheet-answer" id="worksheet-answer-1" aria-live="polite">？</span></span>
+<button type="button" data-reveal="1" aria-controls="worksheet-answer-1" aria-expanded="false">揭曉</button>
+</div>
+<div class="worksheet-question" data-question="2" hidden>
+<span class="formula">ac = <span class="worksheet-answer" id="worksheet-answer-2" aria-live="polite">？</span></span>
+<button type="button" data-reveal="2" aria-controls="worksheet-answer-2" aria-expanded="false">揭曉</button>
+</div>
+<div class="worksheet-question" data-question="3" hidden>
+<span class="formula"><span class="frac"><span>a</span><span>c</span></span> = <span class="worksheet-answer" id="worksheet-answer-3" aria-live="polite">？</span> <small>（c ≠ 0）</small></span>
+<button type="button" data-reveal="3" aria-controls="worksheet-answer-3" aria-expanded="false">揭曉</button>
+</div>
+</div>
 </div>
 </section>
 <section class="notes" id="transfer-panel" aria-labelledby="transpose-title" hidden>
@@ -159,19 +193,19 @@ const operations = {
 };
 const pick = selector => document.querySelector(selector);
 const opButtons = [...document.querySelectorAll('[data-op]')];
-const pans = [...document.querySelectorAll('.pan')];
+const pans = [...document.querySelectorAll('#balance .pan')];
 const counts = [...document.querySelectorAll('.counts span')];
 let operation = 'add';
 let step = 0;
 
-function drawPan(pan, operated) {
+function drawPan(pan, operated, op, phase) {
   let groups = [4];
-  const acted = operated && step > 0;
+  const acted = operated && phase > 0;
   if (acted) {
-    if (operation === 'add') groups = [6];
-    if (operation === 'subtract') groups = [step === 1 ? 4 : 2];
-    if (operation === 'multiply') groups = [4, 4];
-    if (operation === 'divide') groups = step === 1 ? [2, 2] : [2];
+    if (op === 'add') groups = [6];
+    if (op === 'subtract') groups = [phase === 1 ? 4 : 2];
+    if (op === 'multiply') groups = [4, 4];
+    if (op === 'divide') groups = phase === 1 ? [2, 2] : [2];
   }
   pan.replaceChildren(...groups.map((size, groupIndex) => {
     const group = document.createElement('div');
@@ -179,10 +213,10 @@ function drawPan(pan, operated) {
     for (let i = 0; i < size; i++) {
       const tile = document.createElement('span');
       tile.className = 'tile';
-      if (acted && step === 1) {
-        if ((operation === 'add' && i >= 4) || (operation === 'multiply' && groupIndex === 1)) tile.classList.add('changed');
-        if (operation === 'subtract' && i >= 2) tile.classList.add('leaving');
-        if (operation === 'divide' && groupIndex === 1) tile.classList.add('leaving');
+      if (acted && phase === 1) {
+        if ((op === 'add' && i >= 4) || (op === 'multiply' && groupIndex === 1)) tile.classList.add('changed');
+        if (op === 'subtract' && i >= 2) tile.classList.add('leaving');
+        if (op === 'divide' && groupIndex === 1) tile.classList.add('leaving');
       }
       tile.style.setProperty('--i', i);
       group.append(tile);
@@ -204,9 +238,9 @@ function render() {
     : '<span>' + left + '</span><span>' + sign + '</span><span>' + right + '</span>';
   if (step === 1 && operation === 'divide') equation.setAttribute('aria-label', '四除以二' + (oneSide ? '不等於四' : '等於四除以二'));
   else equation.removeAttribute('aria-label');
-  pick('.beam').style.setProperty('--angle', left > right ? '-8deg' : left < right ? '8deg' : '0deg');
-  drawPan(pans[0], true);
-  drawPan(pans[1], !oneSide);
+  pick('#balance .beam').style.setProperty('--angle', left > right ? '-8deg' : left < right ? '8deg' : '0deg');
+  drawPan(pans[0], true, operation, step);
+  drawPan(pans[1], !oneSide, operation, step);
   counts[0].textContent = '左邊 ' + left + ' 塊';
   counts[1].textContent = '右邊 ' + right + ' 塊';
   let description = '';
@@ -235,17 +269,70 @@ pick('#prev').addEventListener('click', () => go(step - 1));
 pick('#next').addEventListener('click', () => go(step + 1));
 pick('#restart').addEventListener('click', () => go(0));
 
-const answers = {ans1:'b ± c', ans2:'bc', ans3:frac('b', 'c')};
-document.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => {
-  const id = button.dataset.answer;
-  const open = button.getAttribute('aria-expanded') === 'false';
-  const problem = {ans1:'加減', ans2:'乘法', ans3:'除法'}[id];
-  button.setAttribute('aria-expanded', open);
-  button.textContent = open ? '收起' : '揭曉';
-  button.setAttribute('aria-label', button.textContent + problem + '題答案');
-  pick('#' + id).innerHTML = open ? answers[id] : '？';
+const worksheetScene = pick('#fills .scene');
+worksheetScene.prepend(pick('#balance .machine').cloneNode(true));
+const worksheetPans = [...worksheetScene.querySelectorAll('.pan')];
+const worksheetButtons = [...document.querySelectorAll('[data-worksheet-op]')];
+const worksheetTopics = [...document.querySelectorAll('[data-worksheet-topic]')];
+const worksheetQuestions = [...document.querySelectorAll('[data-question]')];
+const worksheetOperations = {
+  add: {topic:1, left:'a + c', right:'b + c', label:'各加 2 塊'},
+  subtract: {topic:1, left:'a − c', right:'b − c', label:'各拿走 2 塊'},
+  multiply: {topic:2, left:'ac', right:'bc', label:'各取原來的 2 倍'},
+  divide: {topic:3, left:frac('a','c'), right:frac('b','c'), label:'每邊分成 2 組，各取 1 組'}
+};
+
+function drawWorksheet(selected, topic) {
+  const current = worksheetOperations[selected];
+  const revealed = current && pick('[data-reveal="' + topic + '"]').getAttribute('aria-expanded') === 'true';
+  const right = revealed ? '<span>' + current.right + '</span>' : '<span aria-label="待填答案">？</span>';
+  pick('#worksheet-equation').innerHTML = current
+    ? '<span class="eq-change">' + current.left + '</span><span>=</span>' + right
+    : '<span>a</span><span>=</span><span>b</span>';
+  const caption = pick('#worksheet-result');
+  caption.hidden = !current;
+  caption.textContent = current ? '以 a = b = 4、c = 2 為例。' + current.label + '，天平仍然平衡。' : '';
+  worksheetPans.forEach(pan => drawPan(pan, true, selected, current ? 1 : 0));
+  pick('#worksheet-operations').hidden = topic === 0;
+  worksheetButtons.forEach(button => {
+    button.hidden = worksheetOperations[button.dataset.worksheetOp].topic !== topic;
+    button.setAttribute('aria-pressed', button.dataset.worksheetOp === selected);
+  });
+  worksheetTopics.forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.worksheetTopic) === topic));
+  worksheetQuestions.forEach(form => { form.hidden = Number(form.dataset.question) !== topic; });
+}
+
+worksheetTopics.forEach(button => button.addEventListener('click', () => {
+  const topic = Number(button.dataset.worksheetTopic);
+  const selected = Object.keys(worksheetOperations).find(op => worksheetOperations[op].topic === topic);
+  drawWorksheet(selected, topic);
 }));
-render();
+worksheetButtons.forEach(button => button.addEventListener('click', () => {
+  const selected = button.dataset.worksheetOp;
+  drawWorksheet(selected, worksheetOperations[selected].topic);
+}));
+
+const worksheetAnswers = {1:'b ± c', 2:'bc', 3:frac('b','c')};
+worksheetQuestions.forEach(question => {
+  const button = question.querySelector('[data-reveal]');
+  const answer = question.querySelector('.worksheet-answer');
+  button.addEventListener('click', () => {
+    const reveal = button.getAttribute('aria-expanded') === 'false';
+    answer.innerHTML = reveal ? worksheetAnswers[question.dataset.question] : '？';
+    button.setAttribute('aria-expanded', reveal);
+    button.textContent = reveal ? '收起' : '揭曉';
+    const selected = worksheetButtons.find(item => item.getAttribute('aria-pressed') === 'true');
+    if (selected) {
+      const current = worksheetOperations[selected.dataset.worksheetOp];
+      const right = pick('#worksheet-equation').lastElementChild;
+      right.innerHTML = reveal ? current.right : '？';
+      if (reveal) right.removeAttribute('aria-label');
+      else right.setAttribute('aria-label', '待填答案');
+    }
+  });
+});
+drawWorksheet(undefined, 0);
+
 
 const transferExamples = [
   {left:'3x', right:'1', term:'+ 7', inverse:'− 7', stays:'left', result:['3x','1 − 7']},
