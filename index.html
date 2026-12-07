@@ -67,7 +67,17 @@ header nav{margin-top:8px;display:flex;gap:16px}header nav a{color:inherit;displ
 .transfer-equation>.side:first-child{text-align:right}.transfer-equation>.side:last-child{text-align:left}
 .transfer-equation .frac span{text-align:center}
 @media(max-width:920px){.lesson-layout .lab{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:690px){.lesson-layout{grid-template-columns:minmax(0,1fr);gap:14px}.lesson-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}} .transfer-equation{position:relative}.transfer-equation .moving-term{position:absolute;display:grid;z-index:1;pointer-events:none;border-radius:5px;background:var(--dark);outline:1px solid var(--gold);outline-offset:3px}.moving-term span{grid-area:1/1}</style>
+@media(max-width:690px){.lesson-layout{grid-template-columns:minmax(0,1fr);gap:14px}.lesson-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}} .transfer-equation{position:relative}.transfer-equation .moving-term{position:absolute;display:grid;z-index:1;pointer-events:none;border-radius:5px;background:var(--dark);outline:1px solid var(--gold);outline-offset:3px}.moving-term span{grid-area:1/1}
+#solve .pan{width:49%;gap:4px}
+.solve-group{display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:3px;max-width:100%;padding:3px}
+.solve-group:has(>.tile:nth-child(4)){display:grid;grid-template-columns:repeat(4,auto)}
+.solve-group .tile{width:clamp(9px,1.9vw,19px);height:clamp(9px,1.9vw,19px)}
+.x-box{display:grid;place-items:center;width:clamp(18px,3.3vw,38px);height:clamp(23px,4vw,43px);border:2px solid var(--gold);border-radius:5px;color:var(--gold);font:italic 700 1.15rem Cambria,Georgia,serif}
+.equal-group{border:1px dashed #b1d5cf;border-radius:7px;animation:appear .4s both}
+.equal-group.leaving-group{animation:appear .4s both,lift .65s .95s forwards}
+#solve-equation mark{color:var(--gold);background:none}
+@media(prefers-reduced-motion:reduce){.equal-group.leaving-group{opacity:.45}}
+</style>
 </head>
 <body>
 <a class="skip" href="#lesson-content">跳到教材</a>
@@ -75,6 +85,7 @@ header nav{margin-top:8px;display:flex;gap:16px}header nav a{color:inherit;displ
 <div class="lesson-layout">
 <nav class="lesson-nav" aria-label="選擇部分">
 <a href="#balance" aria-current="page">天平實驗</a>
+<a href="#solve">天平解方程</a>
 <a href="#fills">工作紙填空</a>
 <a href="#add">兩邊同加</a>
 <a href="#subtract">兩邊同減</a>
@@ -97,6 +108,18 @@ header nav{margin-top:8px;display:flex;gap:16px}header nav a{color:inherit;displ
 <label><input id="one" type="checkbox">只做左邊</label>
 <p id="hint" aria-live="polite"></p>
 <div class="playback"><button id="prev">上一步</button><button id="next" class="primary">下一步</button><button id="restart">重來</button></div>
+</div>
+</section>
+<section class="lab" id="solve" aria-label="天平解方程" hidden>
+<div class="stage">
+<h2>天平解方程</h2>
+<div class="scene" aria-hidden="true"></div>
+<div class="equation" id="solve-equation" aria-live="polite"></div>
+</div>
+<div class="controls">
+<h2 id="solve-step"></h2>
+<p id="solve-hint" aria-live="polite"></p>
+<div class="playback"><button id="solve-prev">上一步</button><button class="primary" id="solve-next">下一步</button><button id="solve-reset">重來</button></div>
 </div>
 </section>
 <section class="notes" id="fills" aria-labelledby="worksheet" hidden>
@@ -377,6 +400,52 @@ const lessonOptions = {
   multiply: [[5,'正分母'], [6,'負分母']],
   divide: [[7,'正係數'], [8,'負係數']]
 };
+const solveScene = pick('#solve .scene');
+solveScene.append(pick('#balance .machine').cloneNode(true));
+const solvePans = [...solveScene.querySelectorAll('.pan')];
+const solveSteps = [
+  ['原方程', '左邊是 2 個 x 盒和 2 塊方塊，右邊是 8 塊方塊。每個 x 盒內的方塊數相同。', '2x + 2', '8'],
+  ['兩邊同減 2', '從兩個托盤各拿走 2 塊方塊，天平保持平衡。', '2x + 2 <mark>− 2</mark>', '8 <mark>− 2</mark>'],
+  ['化簡', '左邊剩下 2 個 x 盒，右邊剩下 6 塊方塊。', '2x', '6'],
+  ['兩邊同除以 2', '每邊平均分成 2 組，各取 1 組。右邊每組有 3 塊。', frac('2x', '<mark>2</mark>'), frac('6', '<mark>2</mark>')],
+  ['求得 x', '1 個 x 盒等於 3 塊方塊，所以 x = 3。代回原方程，2 × 3 + 2 = 8。', 'x', '3']
+];
+let solveStep = 0;
+
+function solveBlocks(count, removed = 0) {
+  return Array.from({length:count}, (_, i) =>
+    '<span class="tile' + (i >= count - removed ? ' leaving' : '') + '"></span>'
+  ).join('');
+}
+
+function drawSolve() {
+  const [title, hint, left, right] = solveSteps[solveStep];
+  const box = '<span class="x-box">x</span>';
+  const group = (content, divided = false, leaving = false) =>
+    '<div class="solve-group' + (divided ? ' equal-group' : '') + (leaving ? ' leaving-group' : '') + '">' + content + '</div>';
+  if (solveStep < 3) {
+    const removed = solveStep === 1;
+    solvePans[0].innerHTML = group(box + box) + (solveStep < 2 ? group(solveBlocks(2, removed ? 2 : 0)) : '');
+    solvePans[1].innerHTML = group(solveBlocks(solveStep < 2 ? 8 : 6, removed ? 2 : 0));
+  } else {
+    const dividing = solveStep === 3;
+    const groupSize = solveBlocks(3);
+    solvePans[0].innerHTML = group(box, dividing) + (dividing ? group(box, true, true) : '');
+    solvePans[1].innerHTML = group(groupSize, dividing) + (dividing ? group(groupSize, true, true) : '');
+  }
+  pick('#solve-step').textContent = title;
+  pick('#solve-hint').textContent = hint;
+  pick('#solve-equation').innerHTML = '<span>' + left + '</span><span>=</span><span>' + right + '</span>';
+  pick('#solve-prev').disabled = solveStep === 0;
+  pick('#solve-next').disabled = solveStep === solveSteps.length - 1;
+  pick('#solve-reset').disabled = solveStep === 0;
+}
+
+pick('#solve-prev').addEventListener('click', () => { solveStep--; drawSolve(); });
+pick('#solve-next').addEventListener('click', () => { solveStep++; drawSolve(); });
+pick('#solve-reset').addEventListener('click', () => { solveStep = 0; drawSolve(); });
+drawSolve();
+
 const sectionLinks = [...document.querySelectorAll('.lesson-nav a')];
 
 function showLesson() {
@@ -387,6 +456,8 @@ function showLesson() {
   sectionLinks.forEach(item => item === link
     ? item.setAttribute('aria-current', 'page') : item.removeAttribute('aria-current'));
   pick('#balance').hidden = section !== 'balance';
+  pick('#solve').hidden = section !== 'solve';
+  if (section === 'solve') drawSolve();
   pick('#fills').hidden = section !== 'fills';
   pick('#transfer-panel').hidden = !options;
   if (!options) return;
