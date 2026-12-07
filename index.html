@@ -209,7 +209,7 @@ function render() {
   drawPan(pans[1], !oneSide);
   counts[0].textContent = '左邊 ' + left + ' 塊';
   counts[1].textContent = '右邊 ' + right + ' 塊';
-  let description = '兩邊各有 4 塊。按「下一步」試試' + (oneSide ? '只在左邊' : '兩邊同時') + current.label + '。';
+  let description = '';
   if (step === 1) {
     if (operation === 'divide') description = (oneSide ? '左邊' : '每邊') + '把 4 塊平均分成 2 組，取出其中 1 組。';
     else description = (oneSide ? '只在左邊' : '兩邊同時') + current.label + '。';
